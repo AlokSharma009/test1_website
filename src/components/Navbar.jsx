@@ -1,9 +1,12 @@
 import React from 'react';
-import { Heart, Volume2, VolumeX, Share2, Sparkles, Sliders, Palette } from 'lucide-react';
+import { Heart, Share2, Sliders, Palette } from 'lucide-react';
+import AudioNavbarDropdown from './AudioNavbarDropdown';
 
 export default function Navbar({
   isAudioPlaying,
   onToggleAudio,
+  currentTrack,
+  onOpenSongPicker,
   onOpenSettings,
   onOpenShare,
   currentTheme,
@@ -30,15 +33,13 @@ export default function Navbar({
         </a>
 
         <div className="nav-actions">
-          {/* Ambient Romance Music Toggle */}
-          <button
-            className={`btn-icon ${isAudioPlaying ? 'active' : ''}`}
-            onClick={onToggleAudio}
-            title={isAudioPlaying ? "Mute romantic melody" : "Play romantic melody"}
-            aria-label="Toggle Music"
-          >
-            {isAudioPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}
-          </button>
+          {/* Top-Right Music & Song Selection Dropdown */}
+          <AudioNavbarDropdown
+            currentTrack={currentTrack}
+            isPlaying={isAudioPlaying}
+            onTogglePlay={onToggleAudio}
+            onOpenSongPicker={onOpenSongPicker}
+          />
 
           {/* Theme Switcher Button */}
           <button

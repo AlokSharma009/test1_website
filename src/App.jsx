@@ -11,8 +11,7 @@ import SetupModal from './components/SetupModal';
 import ShareModal from './components/ShareModal';
 import SurpriseEnvelopeModal from './components/SurpriseEnvelopeModal';
 import RomanticCanvas from './components/RomanticCanvas';
-import SpotifySongPicker from './components/SpotifySongPicker';
-import AudioPlayerBar from './components/AudioPlayerBar';
+import SongSelectorModal from './components/SongSelectorModal';
 
 import { getMilestoneInfo } from './utils/milestoneData';
 import { romanceAudio } from './utils/audioSynth';
@@ -36,9 +35,16 @@ export default function App() {
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isSurpriseOpen, setIsSurpriseOpen] = useState(false);
   const [isSongPickerOpen, setIsSongPickerOpen] = useState(false);
-  const [currentTrack, setCurrentTrack] = useState(null); // Spotify track currently selected
+  const [currentTrack, setCurrentTrack] = useState(null);
 
-  // Initialize from URL parameters if available (e.g. when shared by a partner)
+  // Sync playing state listener with audio engine
+  useEffect(() => {
+    romanceAudio.onPlayStateChange((playing) => {
+      setIsAudioPlaying(playing);
+    });
+  }, []);
+
+  // Initialize from URL parameters if available
   useEffect(() => {
     const params = getShareParams();
     if (params) {
@@ -63,13 +69,11 @@ export default function App() {
 
   // Audio Controls
   const handleToggleAudio = () => {
-    const playing = romanceAudio.toggle();
-    setIsAudioPlaying(playing);
+    romanceAudio.toggle();
   };
 
   const handleStartMusic = (src = null) => {
     romanceAudio.start(src);
-    setIsAudioPlaying(true);
   };
 
   const handleSurpriseOpened = () => {
@@ -77,20 +81,12 @@ export default function App() {
     handleStartMusic(currentTrack?.previewUrl || null);
   };
 
-  // When a Spotify track is selected from the picker
+  // When a track is chosen from SongSelectorModal (search, full upload, or URL)
   const handleTrackSelect = (track) => {
     setCurrentTrack(track);
     if (track.previewUrl) {
       romanceAudio.switchTrack(track.previewUrl);
-      setIsAudioPlaying(true);
-    } else {
-      // No preview available — reset to local file
-      romanceAudio.stop();
-      setIsAudioPlaying(false);
-      alert(`"${track.name}" does not have a Spotify preview available.\nTry searching for a different song or use your local music.mp3 file.`);
     }
-
-    romanceAudio.onEnd(() => setIsAudioPlaying(false));
   };
 
   const handleScrollToLetter = () => {
@@ -109,10 +105,12 @@ export default function App() {
       {/* Background Canvas */}
       <RomanticCanvas theme={relationshipData.theme} />
 
-      {/* Navbar */}
+      {/* Navbar with integrated top-right Audio Popover */}
       <Navbar
         isAudioPlaying={isAudioPlaying}
         onToggleAudio={handleToggleAudio}
+        currentTrack={currentTrack}
+        onOpenSongPicker={() => setIsSongPickerOpen(true)}
         onOpenSettings={() => setIsSetupOpen(true)}
         onOpenShare={() => setIsShareOpen(true)}
         currentTheme={relationshipData.theme}
@@ -120,7 +118,7 @@ export default function App() {
       />
 
       {/* Main Content */}
-      <main className="main-content" style={{ paddingBottom: '8rem' }}>
+      <main className="main-content">
         <HeroCelebration
           partner1={relationshipData.partner1}
           partner2={relationshipData.partner2}
@@ -166,24 +164,15 @@ export default function App() {
         padding: '2.5rem 1.5rem',
         textAlign: 'center',
         color: 'var(--text-muted)',
-        fontSize: '0.875rem',
-        marginBottom: '4rem' // Space for AudioPlayerBar
+        fontSize: '0.875rem'
       }}>
         <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginBottom: '0.5rem' }}>
           Crafted with endless <Heart size={15} color="#ff4b72" fill="#ff4b72" /> for lovers everywhere
         </p>
         <p style={{ color: 'var(--text-dim)', fontSize: '0.78rem' }}>
-          ForeverUs v0.2 • Spotify Song Search • Vercel Ready
+          ForeverUs • Romantic Milestone Celebration
         </p>
       </footer>
-
-      {/* Persistent Audio Player Bar (always visible at the bottom) */}
-      <AudioPlayerBar
-        track={currentTrack}
-        isPlaying={isAudioPlaying}
-        onToggle={handleToggleAudio}
-        onOpenPicker={() => setIsSongPickerOpen(true)}
-      />
 
       {/* Modals */}
       <SetupModal
@@ -216,8 +205,8 @@ export default function App() {
         onOpen={handleSurpriseOpened}
       />
 
-      {/* Spotify Song Picker */}
-      <SpotifySongPicker
+      {/* Song Selector Modal (Search, Upload Full MP3, or Audio URL) */}
+      <SongSelectorModal
         isOpen={isSongPickerOpen}
         onClose={() => setIsSongPickerOpen(false)}
         currentTrack={currentTrack}
