@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Copy, Check, Share2, MessageCircle, Heart } from 'lucide-react';
+import { X, Copy, Check, Share2, MessageCircle, Heart, Music } from 'lucide-react';
 import { generateShareUrl } from '../utils/shareUrl';
 
 export default function ShareModal({
@@ -12,7 +12,8 @@ export default function ShareModal({
   if (!isOpen) return null;
 
   const shareUrl = generateShareUrl(data);
-  const shareText = `💕 I created a special romantic celebration for our ${data.months}-month milestone together! Open your surprise here: ${shareUrl}`;
+  const songInfo = data.selectedSong ? ` with our song "${data.selectedSong.name}"` : '';
+  const shareText = `💕 I created a special romantic celebration for our ${data.months}-month milestone together${songInfo}! Open your surprise here: ${shareUrl}`;
 
   const handleCopy = async () => {
     try {
@@ -49,8 +50,20 @@ export default function ShareModal({
             Share the Surprise Link
           </h3>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Send this special link to <strong>{data.partner2}</strong>. When opened, it will greet them with an interactive romantic unsealing experience!
+            Send this special link to <strong>{data.partner2}</strong>. When opened, it will greet them with an interactive unsealing experience and play your chosen song!
           </p>
+
+          {data.selectedSong && (
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+              marginTop: '0.75rem', padding: '0.35rem 0.8rem', borderRadius: 'var(--radius-pill)',
+              background: 'rgba(201, 42, 78, 0.15)', border: '1px solid var(--border-subtle)',
+              fontSize: '0.8rem', color: 'var(--accent-rose)'
+            }}>
+              <Music size={13} />
+              <span>Includes Song: <strong>{data.selectedSong.name}</strong></span>
+            </div>
+          )}
         </div>
 
         {/* Link Input Box */}

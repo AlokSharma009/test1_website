@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { X, Heart, Calendar, Clock, Sparkles } from 'lucide-react';
+import { X, Heart, Calendar, Clock, Sparkles, Music, Music2 } from 'lucide-react';
 
 export default function SetupModal({
   isOpen,
   onClose,
   initialData,
+  currentTrack,
+  onOpenSongPicker,
   onSave
 }) {
   const [formData, setFormData] = useState({
@@ -30,6 +32,9 @@ export default function SetupModal({
     onClose();
   };
 
+  const songName = currentTrack ? currentTrack.name : 'Default Romantic Melody (/public/music.mp3)';
+  const songArtist = currentTrack ? currentTrack.artist : 'Built-in Audio';
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
@@ -45,7 +50,7 @@ export default function SetupModal({
             Customize Your Celebration
           </h3>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Enter your details to generate your romantic milestone experience.
+            Enter your details and pick the song that will play when sharing with your partner.
           </p>
         </div>
 
@@ -145,6 +150,68 @@ export default function SetupModal({
               />
             </div>
           )}
+
+          {/* Dedicated Background Song Section */}
+          <div className="form-group">
+            <label className="form-label">Background Song (Plays on Site & Shared Links)</label>
+            <div style={{
+              padding: '0.85rem 1rem',
+              background: 'rgba(255, 255, 255, 0.04)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 'var(--radius-sm)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.75rem'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+                {currentTrack?.albumArt ? (
+                  <img
+                    src={currentTrack.albumArt}
+                    alt="Cover"
+                    style={{ width: '38px', height: '38px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }}
+                  />
+                ) : (
+                  <div style={{
+                    width: '38px', height: '38px', borderRadius: '6px',
+                    background: 'rgba(201, 42, 78, 0.2)', display: 'flex',
+                    alignItems: 'center', justifyContent: 'center', flexShrink: 0
+                  }}>
+                    <Music size={18} color="var(--accent-rose)" />
+                  </div>
+                )}
+                <div style={{ minWidth: 0 }}>
+                  <div style={{
+                    fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-main)',
+                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+                  }}>
+                    {songName}
+                  </div>
+                  <div style={{
+                    fontSize: '0.75rem', color: 'var(--text-muted)',
+                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+                  }}>
+                    {songArtist}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  onOpenSongPicker();
+                }}
+                style={{ padding: '0.35rem 0.8rem', fontSize: '0.8rem', flexShrink: 0 }}
+              >
+                <Music2 size={13} />
+                <span>Select Song</span>
+              </button>
+            </div>
+            <span style={{ fontSize: '0.74rem', color: 'var(--text-dim)', marginTop: '3px' }}>
+              💡 This song will automatically play when your partner opens their surprise link!
+            </span>
+          </div>
 
           {/* Theme Selection */}
           <div className="form-group">

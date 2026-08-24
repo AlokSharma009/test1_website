@@ -44,7 +44,7 @@ export default function App() {
     });
   }, []);
 
-  // Initialize from URL parameters if available
+  // Initialize from URL parameters if available (e.g. when shared by a partner)
   useEffect(() => {
     const params = getShareParams();
     if (params) {
@@ -58,7 +58,15 @@ export default function App() {
         vibe: params.vibe || prev.vibe,
         customNote: params.customNote || prev.customNote
       }));
-      if (params.isSurprise) setIsSurpriseOpen(true);
+
+      // Set the shared song if present
+      if (params.selectedSong) {
+        setCurrentTrack(params.selectedSong);
+      }
+
+      if (params.isSurprise) {
+        setIsSurpriseOpen(true);
+      }
     }
   }, []);
 
@@ -174,20 +182,24 @@ export default function App() {
         </p>
       </footer>
 
-      {/* Modals */}
+      {/* Edit / Setup Modal with Integrated Song Selection */}
       <SetupModal
         isOpen={isSetupOpen}
         onClose={() => setIsSetupOpen(false)}
         initialData={relationshipData}
+        currentTrack={currentTrack}
+        onOpenSongPicker={() => setIsSongPickerOpen(true)}
         onSave={(updated) => setRelationshipData((prev) => ({ ...prev, ...updated }))}
       />
 
+      {/* Share Surprise Modal */}
       <ShareModal
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
-        data={relationshipData}
+        data={{ ...relationshipData, selectedSong: currentTrack }}
       />
 
+      {/* Certificate Modal */}
       <LoveCertificate
         isOpen={isCertificateOpen}
         onClose={() => setIsCertificateOpen(false)}
@@ -197,11 +209,13 @@ export default function App() {
         startDate={relationshipData.startDate}
       />
 
+      {/* Interactive Surprise Envelope when opened via share link */}
       <SurpriseEnvelopeModal
         isOpen={isSurpriseOpen}
         partner1={relationshipData.partner1}
         partner2={relationshipData.partner2}
         monthsCount={relationshipData.months}
+        currentTrack={currentTrack}
         onOpen={handleSurpriseOpened}
       />
 

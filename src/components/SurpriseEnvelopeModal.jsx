@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, Sparkles } from 'lucide-react';
+import { Heart, Sparkles, Music } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export default function SurpriseEnvelopeModal({
@@ -7,6 +7,7 @@ export default function SurpriseEnvelopeModal({
   partner1,
   partner2,
   monthsCount,
+  currentTrack,
   onOpen
 }) {
   if (!isOpen) return null;
@@ -41,7 +42,21 @@ export default function SurpriseEnvelopeModal({
           together.
         </p>
 
-        <div style={{ margin: '1.5rem 0' }}>
+        {currentTrack && (
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
+            padding: '0.4rem 0.9rem', borderRadius: 'var(--radius-pill)',
+            background: 'rgba(230, 197, 148, 0.1)', border: '1px solid var(--border-subtle)',
+            fontSize: '0.82rem', color: 'var(--accent-gold)', maxWidth: '90%'
+          }}>
+            <Music size={14} style={{ flexShrink: 0 }} />
+            <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              Soundtrack: {currentTrack.name}
+            </span>
+          </div>
+        )}
+
+        <div style={{ margin: '1.25rem 0' }}>
           <button
             className="wax-seal-btn"
             onClick={handleUnseal}
@@ -53,7 +68,7 @@ export default function SurpriseEnvelopeModal({
         </div>
 
         <p style={{ fontSize: '0.85rem', color: 'var(--accent-gold)', fontWeight: 600 }}>
-          Tap the Wax Seal to Open Your Milestone Celebration ✨
+          Tap the Wax Seal to Open & Play Soundtrack ✨
         </p>
       </div>
     </div>
